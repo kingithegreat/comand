@@ -15,8 +15,8 @@
     "android:assets": "node scripts/generate-android-assets.mjs && npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor \"#09090b\" --iconBackgroundColorDark \"#09090b\" --splashBackgroundColor \"#09090b\" --splashBackgroundColorDark \"#09090b\"",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android",
-    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease"
+    "android:debug": "npm run android:sync && node scripts/gradle.mjs assembleDebug",
+    "android:bundle": "npm run android:sync && node scripts/gradle.mjs bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",
