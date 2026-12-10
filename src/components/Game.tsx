@@ -4707,7 +4707,7 @@ export default function Game({
 
       {/* Feature: Minimap */}
       {showMinimap && mode === 'play' && mapEnvironment.length > 0 && (
-        <div className="absolute bottom-2 right-2 z-[55] pointer-events-none">
+        <div className="match-minimap absolute bottom-2 right-2 z-[55] pointer-events-none">
           <div className="bg-black/80 border border-zinc-700/60 rounded-lg p-1 backdrop-blur-sm shadow-lg">
             <div className="grid gap-0" style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, 4px)` }}>
               {Array.from({ length: GRID_SIZE }).map((_, row) =>
@@ -5898,7 +5898,7 @@ export default function Game({
                     >
                       <Grid className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                       <span className="hidden sm:inline">3D BOARD</span>
-                      <span className="sm:hidden">3D</span>
+                      <span className="sm:hidden">ARENA</span>
                     </button>
                     {show3DSpike && (
                       <Board3DLazy
@@ -5934,7 +5934,7 @@ export default function Game({
                     >
                       <Grid className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                       <span className="hidden sm:inline">{isIsometric ? '2D VIEW [V]' : '3D VIEW [V]'}</span>
-                      <span className="sm:hidden">{isIsometric ? '2D' : '3D'}</span>
+                      <span className="sm:hidden">{isIsometric ? 'FLAT' : 'TILT'}</span>
                     </button>
                     {/* Keyboard hints */}
                     <div className="hidden sm:flex items-center gap-1 text-[7px] font-mono text-zinc-600 ml-1">
