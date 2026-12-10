@@ -1506,6 +1506,21 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  // Silence everything while the app is in the background (Android home
+  // button, screen off, tab hidden) and pick back up on return.
+  useEffect(() => {
+    const onVis = () => {
+      if (!audioCtx) return;
+      if (document.hidden) {
+        if (audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+      } else if ((soundEnabled || musicEnabled) && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [soundEnabled, musicEnabled]);
+
   const playSound = (effect: SoundEffect) => {
     try {
       playSynthesizedSound(effect);
