@@ -1,3 +1,5 @@
+> **Superseded:** the current Android route is Capacitor — see [docs/ANDROID.md](docs/ANDROID.md). This TWA guide is kept for reference only.
+
 # Play Store Deployment Guide (TWA)
 
 ## 🚀 Release Night Checklist (2026-07-11)

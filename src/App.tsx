@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut } from 'firebase/auth';
@@ -14,6 +14,8 @@ import { CHEMISTRIES, ChemistryDuo } from './chemistries';
 import { AbilityTooltip } from './components/AbilityTooltip';
 import { BASE_REGIONS } from './campaignData';
 import { useCoarsePointer } from './hooks/useCoarsePointer';
+import { initNativeShell, isNativeApp } from './lib/native';
+import { resolveBackAction } from './lib/backNav';
 import {
   interpretJoin,
   isPlausibleRoomCode,
@@ -438,7 +440,54 @@ export default function App() {
     });
   }, []);
 
+  // Android hardware back button (Capacitor). No-op on the web.
+  const backHandlerRef = useRef<() => boolean>(() => false);
+  backHandlerRef.current = () => {
+    const action = resolveBackAction({ gameMode, lobbyDock, campaignMissionId });
+    switch (action.kind) {
+      case 'close-dock':
+        setLobbyDock('play');
+        return true;
+      case 'leave-screen':
+        setGameMode(null);
+        setCampaignMissionId(null);
+        setCustomLayout(null);
+        return true;
+      case 'confirm-leave-match':
+        if (window.confirm('Leave this battle? Progress in this match will be lost.')) {
+          if (action.online) {
+            void handleAbortMatch();
+          } else if (campaignMissionId) {
+            setGameMode('campaign');
+            setCampaignMissionId(null);
+          } else {
+            setGameMode(null);
+            setCustomLayout(null);
+          }
+        }
+        return true;
+      default:
+        return false;
+    }
+  };
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    let cancelled = false;
+    initNativeShell({ onBack: () => backHandlerRef.current() }).then(fn => {
+      if (cancelled) fn(); else off = fn;
+    });
+    return () => { cancelled = true; off?.(); };
+  }, []);
+
   const handleLogin = () => {
+    if (isNativeApp()) {
+      // Google blocks its sign-in page inside Android WebViews
+      // (disallowed_useragent), so a redirect would strand the player.
+      // Native sign-in needs @capacitor-firebase/authentication + the app's
+      // SHA-1 in Firebase (see docs/ANDROID.md). Until then, say so plainly.
+      setRoomError('Online sign-in is not in the Android app yet. Campaign, VS AI, Pass & Play and Boot Camp all work offline. For online battles, play at comand.vercel.app.');
+      return;
+    }
     const provider = new GoogleAuthProvider();
     signInWithRedirect(auth, provider);
   };
@@ -1295,7 +1344,7 @@ export default function App() {
                      onClick={() => { setSmogMode(!smogMode); playSound('click'); }}
                      className={`relative w-12 h-7 rounded-full transition-all duration-300 cursor-pointer shrink-0 ${smogMode ? 'bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.3)]' : 'bg-zinc-700'}`}
                   >
-                     <div className={`absolute top-1 w-7 h-7 rounded-full bg-white shadow-md transition-all duration-300 ${smogMode ? 'left-[calc(100%-2rem)]' : 'left-1'}`} />
+                     <div className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 ${smogMode ? 'left-[calc(100%-1.5rem)]' : 'left-1'}`} />
                   </button>
                </div>
             </div>
@@ -1318,7 +1367,7 @@ export default function App() {
                      onClick={() => { setCtfMode(!ctfMode); playSound('click'); }}
                      className={`relative w-12 h-7 rounded-full transition-all duration-300 cursor-pointer shrink-0 ${ctfMode ? 'bg-sky-500 shadow-[0_0_12px_rgba(14,165,233,0.3)]' : 'bg-zinc-700'}`}
                   >
-                     <div className={`absolute top-1 w-7 h-7 rounded-full bg-white shadow-md transition-all duration-300 ${ctfMode ? 'left-[calc(100%-2rem)]' : 'left-1'}`} />
+                     <div className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 ${ctfMode ? 'left-[calc(100%-1.5rem)]' : 'left-1'}`} />
                   </button>
                </div>
             </div>

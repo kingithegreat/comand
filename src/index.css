@@ -1117,10 +1117,17 @@ html {
   .lobby-dock button {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 40px;
-    padding: 6px 4px;
+    min-height: 44px;
+    padding: 6px 2px;
     font-size: 8px;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  /* Mode cards: the blurb was cut off mid-sentence on taller phones (it is
+     already hidden below 900px tall). Title + subtitle carry the meaning. */
+  .lobby-modes > button p.text-xs { display: none; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
@@ -1484,4 +1491,11 @@ html {
 
 @media (pointer: coarse) {
   .match-hub-tabs button { min-height: 44px; }
+}
+
+
+/* Minimap is redundant when the whole board already fits a phone, and on
+   touch layouts it sat on top of End Turn and the hub tabs. Desktop keeps it. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .match-minimap { display: none !important; }
 }
